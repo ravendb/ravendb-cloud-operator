@@ -95,7 +95,8 @@ The cluster is billed until it is terminated, and deleting the object leaves it
 running. To end it:
 
 ```bash
-kubectl -n apps patch cloudcluster orders-dev --type=merge -p '{"spec":{"deletionPolicy":"Terminate"}}'
+kubectl -n apps patch cloudcluster orders-dev --type=merge \
+  -p '{"spec":{"creationMode":"TakeOverOnly","deletionPolicy":"Terminate"}}'
 kubectl -n apps delete cloudcluster orders-dev
 ```
 
