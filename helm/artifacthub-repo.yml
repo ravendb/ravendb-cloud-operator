@@ -1,6 +1,7 @@
 # Artifact Hub reads this from the Helm repository that GitHub Pages serves
 # from this directory. The charts beside it are packaged by the Prepare Release
 # workflow; nothing here is edited by hand except this file.
+repositoryID: 84f36947-9a9b-474e-8a51-35da7a7e7270
 owners:
   - name: ravendb
     email: containers@ravendb.net

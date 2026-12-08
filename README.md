@@ -1,5 +1,7 @@
 # RavenDB Cloud Operator
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ravendb-cloud-operator)](https://artifacthub.io/packages/search?repo=ravendb-cloud-operator)
+
 Manage RavenDB Cloud clusters as Kubernetes objects. Create a cluster from a
 manifest, or take over one that already exists, and get its URLs and client
 certificate in a Secret your applications mount.
