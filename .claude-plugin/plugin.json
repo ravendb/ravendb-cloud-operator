@@ -1,6 +1,6 @@
 {
   "name": "ravendb-cloud-operator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A skill for writing and troubleshooting RavenDB Cloud operator manifests.",
   "license": "MIT"
 }
