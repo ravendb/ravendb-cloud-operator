@@ -5,9 +5,10 @@ name: Release
 # Everything that can say no runs first: the tests, a smoke install of
 # install.yaml on kind, and the arm64 image starting under QEMU. Only then is
 # anything published, because a pushed image cannot be taken back: the image
-# on Docker Hub, the tag, and a GitHub Release with install.yaml and the
-# kubectl plugin. The Helm chart needs no step here: the merged pull request
-# put it in helm/, which GitHub Pages serves.
+# on Docker Hub, then the chart in helm/, which GitHub Pages serves as the Helm
+# repository, then the tag and a GitHub Release with install.yaml and the
+# kubectl plugin. The chart follows the image because it names that image: a
+# chart published first cannot be installed until the image arrives.
 #
 # Two jobs, so that the tests, the build tools and everything they download
 # never run next to a credential that publishes. verify holds nothing but read
@@ -15,7 +16,8 @@ name: Release
 # repository outside the image build before it pushes.
 #
 # Run it by hand (workflow_dispatch) to publish main's VERSION when a run
-# failed after the pull request was merged.
+# failed after the pull request was merged. A second run pushes the same image
+# again and skips the chart if main already has it.
 #
 # Secrets:
 #   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN  a Docker Hub token that can push
@@ -113,7 +115,9 @@ jobs:
           build-args: VERSION=${{ steps.version.outputs.version }}
           tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # A run started by a merged pull request may not write the cache, and
+          # a cache that cannot be written must not stop a release.
+          cache-to: type=gha,mode=max,ignore-error=true
 
       - name: build install.yaml
         run: make build-installer RELEASE_IMG="${IMAGE}:${{ steps.version.outputs.version }}"
@@ -180,6 +184,9 @@ jobs:
           done
           (cd dist && sha256sum install.yaml kubectl-ravendb_cloud-* > SHA256SUMS)
 
+      - name: package the chart
+        run: helm package charts/ravendb-cloud-operator --destination dist/
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -187,6 +194,7 @@ jobs:
             dist/install.yaml
             dist/kubectl-ravendb_cloud-*
             dist/SHA256SUMS
+            dist/ravendb-cloud-operator-*.tgz
           if-no-files-found: error
           retention-days: 1
 
@@ -276,6 +284,49 @@ jobs:
           subject-path: |
             dist/install.yaml
             dist/kubectl-ravendb_cloud-*
+
+      # main as it is now, which may be past the commit being released.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: helm-repo
+          persist-credentials: false
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      # The index is built from the new chart alone and merged into the one on
+      # main, so the entries of earlier releases stay exactly as they were.
+      - name: add the chart to the Helm repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chart="ravendb-cloud-operator-${VERSION}.tgz"
+          cd helm-repo
+          if [ -f "helm/${chart}" ]; then
+            echo "helm/${chart} is already on main"
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/chart"
+          cp "../dist/${chart}" "$RUNNER_TEMP/chart/"
+          helm repo index "$RUNNER_TEMP/chart" --merge helm/index.yaml \
+            --url https://ravendb.github.io/ravendb-cloud-operator/helm
+          mv "$RUNNER_TEMP/chart/${chart}" "$RUNNER_TEMP/chart/index.yaml" helm/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/
+          git commit -m "chart: v${VERSION}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+      - name: the Helm repository serves the chart
+        run: |
+          url=https://ravendb.github.io/ravendb-cloud-operator/helm/index.yaml
+          for _ in $(seq 30); do
+            if curl -fsS "$url" | grep -qx "    version: ${VERSION}"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::${url} does not list ${VERSION} after five minutes: check the GitHub Pages build of main"
+          exit 1
 
       # The checkout keeps no credential, so the tag is made by the release
       # itself, through the API, at the commit that was verified.

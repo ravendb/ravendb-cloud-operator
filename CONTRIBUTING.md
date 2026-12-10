@@ -107,13 +107,14 @@ Two workflows, as in [ravendb-operator](https://github.com/ravendb/ravendb-opera
 
 1. **Prepare Release**, run from the Actions tab with the version (`1.2.0`, or
    `1.2.0-rc.1` for a release candidate). It writes the version into the
-   Makefile, the chart and the skill's plugin manifest, packages the chart into
-   `helm/`, and opens a pull request labelled `release:auto`.
+   Makefile, the chart and the skill's plugin manifest, and opens a pull
+   request labelled `release:auto`.
 2. Merging that pull request runs **Release**: the tests, `install.yaml` on a
    kind cluster, the arm64 image under QEMU, and only then the image on Docker
-   Hub, the tag, and a GitHub Release with `install.yaml` and the kubectl
-   plugin. Remove the label to merge without publishing. A release candidate
-   does not move `latest`.
+   Hub, the packaged chart committed to `helm/` on `main`, the tag, and a
+   GitHub Release with `install.yaml` and the kubectl plugin. The chart follows
+   the image because it names that image. Remove the label to merge without
+   publishing. A release candidate does not move `latest`.
 
 Each workflow runs the tests and code generation in a job with read access
 only, and hands what it built to a second job that holds the credentials and
@@ -136,7 +137,8 @@ Set up once, by a repository admin:
 - that Helm repository registered in Artifact Hub, which reads
   `helm/artifacthub-repo.yml`;
 - branch protection on `main` requiring CI, so a release pull request cannot
-  merge red.
+  merge red, with GitHub Actions allowed to bypass it: Release pushes the chart
+  to `main` itself.
 
 ## Style
 

@@ -1,10 +1,10 @@
 name: Prepare Release
 
 # The first half of releasing. Run it from the Actions tab with the version to
-# release. It writes that version everywhere it lives, packages the chart into
-# helm/, which GitHub Pages serves as the Helm repository, and opens a pull
-# request labelled release:auto. Merging that pull request with the label still
-# on runs the Release workflow; take the label off to merge without publishing.
+# release. It writes that version everywhere it lives and opens a pull request
+# labelled release:auto. Merging that pull request with the label still on runs
+# the Release workflow, which publishes the image and then the chart; take the
+# label off to merge without publishing.
 #
 # Two jobs, so that code generation and the tools it downloads never run next
 # to a token that writes. prepare holds read access only and hands its changes
@@ -71,18 +71,10 @@ jobs:
       - name: regenerate, and check the chart
         run: make generate manifests chart-lint
 
-      - name: package the chart into the Helm repository
-        run: |
-          helm package charts/ravendb-cloud-operator --destination helm/
-          merge=()
-          [ -f helm/index.yaml ] && merge=(--merge helm/index.yaml)
-          helm repo index helm/ --url https://ravendb.github.io/ravendb-cloud-operator/helm "${merge[@]}"
-
-      # --binary, because the packaged chart is a new binary file.
       - name: the changes as a patch
         run: |
           git add -A
-          git diff --cached --binary > release.patch
+          git diff --cached > release.patch
           git diff --cached --stat
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -110,7 +102,7 @@ jobs:
           path: ${{ runner.temp }}
 
       - name: apply the changes
-        run: git apply --binary "$RUNNER_TEMP/release.patch"
+        run: git apply "$RUNNER_TEMP/release.patch"
 
       - name: the release:auto label exists
         env:
@@ -130,11 +122,12 @@ jobs:
           commit-message: "release: v${{ env.VERSION }}"
           labels: release:auto
           body: |
-            Sets the version to ${{ env.VERSION }} and adds the packaged chart to the Helm repository.
+            Sets the version to ${{ env.VERSION }}.
 
             Merging with the **release:auto** label still on publishes it: tests, a smoke install
-            on kind and an arm64 start, then the image on Docker Hub, the tag, and a GitHub Release
-            with `install.yaml` and the kubectl plugin. Remove the label to merge without publishing.
+            on kind and an arm64 start, then the image on Docker Hub, the chart in the Helm
+            repository, the tag, and a GitHub Release with `install.yaml` and the kubectl plugin.
+            Remove the label to merge without publishing.
 
       - name: summary
         env:
