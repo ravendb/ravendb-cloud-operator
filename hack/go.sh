@@ -9,7 +9,7 @@
 # fast.
 set -euo pipefail
 
-IMAGE="${GO_IMAGE:-golang:1.26}"
+IMAGE="${GO_IMAGE:-golang:1.27}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST_DIR="$ROOT"
 if command -v cygpath >/dev/null 2>&1; then

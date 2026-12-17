@@ -1,6 +1,6 @@
 # Container image for the lab's stand-in RavenDB Cloud control plane.
 # Built from the repository root:  docker build -f labs/mockcloud/Dockerfile -t ravendb-mockcloud:lab .
-FROM golang:1.26 AS builder
+FROM golang:1.27 AS builder
 WORKDIR /workspace
 
 COPY go.mod go.sum ./

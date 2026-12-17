@@ -8,7 +8,7 @@ read the file for the part you are changing.
 ## What you need
 
 Docker. Every Go target in the Makefile runs inside a container through
-`hack/go.sh`, so no Go toolchain is needed. With Go 1.26 installed, set
+`hack/go.sh`, so no Go toolchain is needed. With Go 1.27 installed, set
 `GO_LOCAL=1` to use it instead. controller-gen and setup-envtest are pinned in
 `go.mod` and run with `go tool`, so there is nothing else to install.
 
