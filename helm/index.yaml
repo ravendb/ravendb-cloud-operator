@@ -21,6 +21,58 @@ entries:
           description: One restart of one node of a RavenDB Cloud cluster, done once.
       artifacthub.io/images: |
         - name: ravendb-cloud-operator
+          image: docker.io/ravendb/ravendb-cloud-operator:1.0.2
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://github.com/ravendb/ravendb-cloud-operator/tree/main/docs/how-to-use
+        - name: RavenDB Cloud
+          url: https://cloud.ravendb.net
+      artifacthub.io/operator: "true"
+      artifacthub.io/operatorCapabilities: Basic Install
+    apiVersion: v2
+    appVersion: 1.0.2
+    created: "2026-12-17T10:27:06.577154912Z"
+    description: Manage RavenDB Cloud clusters as Kubernetes objects
+    digest: 7b0564ff3bb08f67df3073689a689a4668a0bfd8b2ebf1b4c3f4e1a96f60e751
+    home: https://github.com/ravendb/ravendb-cloud-operator
+    icon: https://raw.githubusercontent.com/ravendb/ravendb-operator/refs/heads/main/assets/logo.png
+    keywords:
+    - ravendb
+    - database
+    - cloud
+    - operator
+    kubeVersion: '>=1.29.0-0'
+    maintainers:
+    - name: ravendb
+      url: https://ravendb.net
+    name: ravendb-cloud-operator
+    sources:
+    - https://github.com/ravendb/ravendb-cloud-operator
+    type: application
+    urls:
+    - https://ravendb.github.io/ravendb-cloud-operator/helm/ravendb-cloud-operator-1.0.2.tgz
+    version: 1.0.2
+  - annotations:
+      artifacthub.io/category: database
+      artifacthub.io/crds: |
+        - kind: CloudAccount
+          version: v1
+          name: cloudaccounts.cloud.ravendb.net
+          displayName: RavenDB Cloud account
+          description: A RavenDB Cloud API key, read from a Secret, and the defaults its clusters inherit.
+        - kind: CloudCluster
+          version: v1
+          name: cloudclusters.cloud.ravendb.net
+          displayName: RavenDB Cloud cluster
+          description: One RavenDB Cloud cluster, created or taken over by its display name, with its connection details published into a Secret.
+        - kind: CloudClusterRestart
+          version: v1
+          name: cloudclusterrestarts.cloud.ravendb.net
+          displayName: Node restart
+          description: One restart of one node of a RavenDB Cloud cluster, done once.
+      artifacthub.io/images: |
+        - name: ravendb-cloud-operator
           image: docker.io/ravendb/ravendb-cloud-operator:1.0.1
       artifacthub.io/license: MIT
       artifacthub.io/links: |
@@ -105,4 +157,4 @@ entries:
     urls:
     - https://ravendb.github.io/ravendb-cloud-operator/helm/ravendb-cloud-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-10T01:49:33.293646002Z"
+generated: "2026-12-17T10:27:06.575878797Z"
